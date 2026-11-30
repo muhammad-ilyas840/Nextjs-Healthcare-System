@@ -50,6 +50,17 @@ const AppointmentSchema = new Schema<Appointment>(
   { timestamps: true }
 );
 
+// Prevent duplicate appointments for the same doctor and time.
+AppointmentSchema.index(
+  { Doctor: 1, appointmentDate: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: { $in: ["Pending", "Confirmed", "Completed"] }
+    }
+  }
+);
+
 const AppointmentModel: Model<Appointment> =
   (mongoose.models.Appointments as Model<Appointment>) ||
   mongoose.model<Appointment>("Appointments", AppointmentSchema);

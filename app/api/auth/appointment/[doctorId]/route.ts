@@ -72,6 +72,18 @@ export async function POST(request : NextRequest, { params } : RouteContext) {
             );
         }
 
+        const existingAppointment = await AppointmentModel.findOne({
+            appointmentDate: new Date(appointmentDate),
+            Doctor: doctor._id,
+            status: { $in: ["Pending", "Confirmed", "Completed"] }
+        });
+
+        if(existingAppointment){
+            return NextResponse.json({message : "Doctor has already an appointment at this time"},
+                {status : 409}
+            )
+        }
+
         const appointment = await AppointmentModel.create({
             Patient: patient._id,
             Doctor: doctor._id,
@@ -84,8 +96,19 @@ export async function POST(request : NextRequest, { params } : RouteContext) {
             {message: "Appointment booked successfully",appointment},
             { status: 201 }
         );
-    } catch (err : unknown) {
-        console.log(err)
+    } catch (err: unknown) {
+        console.log(err);
+        if (
+            typeof err === "object" &&
+            err !== null &&
+            "code" in err &&
+            err.code === 11000
+        ) {
+            return NextResponse.json(
+                { message: "Doctor has already an appointment at this time" },
+                { status: 409 }
+            );
+        }
         return NextResponse.json(
             { message: "Internal server error" },
             { status: 500 }

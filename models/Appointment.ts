@@ -50,7 +50,8 @@ const AppointmentSchema = new Schema<Appointment>(
   { timestamps: true }
 );
 
-// Prevent duplicate appointments for the same doctor and time.
+// Prevent duplicate appointments for the same doctor and time and reserves slot for appointment
+// if another appointment status id cancelled.
 AppointmentSchema.index(
   { Doctor: 1, appointmentDate: 1 },
   {

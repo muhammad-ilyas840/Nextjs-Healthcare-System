@@ -178,7 +178,7 @@ The production application has been tested for:
 ## 📸 Application Screenshots
 
 ### Home
-![Patient Dashboard](screenshots/home.png)
+![Home](screenshots/home.png)
 
 ### Patient Dashboard
 ![Patient Dashboard](screenshots/patientdashboard.png)
@@ -193,13 +193,23 @@ The production application has been tested for:
 ![Payment](screenshots/paymentrecord.png)
 
 ### Patient profile
-![Payment](screenshots/patientprofile.png)
+![Patient profile](screenshots/patientprofile.png)
 
 ### Patient signup
-![Payment](screenshots/patientsignup.png)
+![Patient signup](screenshots/patientsignup.png)
 
 ### Doctor signup
-![Payment](screenshots/doctorsignup.png)
+![Doctor signup](screenshots/doctorsignup.png)
 
 ### Patient appointment
-![Patient Dashboard](screenshots/patientappointment.png)
+![Patient appointment](screenshots/patientappointment.png)
+
+### Concurrent Appointment Booking Protection
+
+- Prevents multiple patients from booking the same doctor's appointment slot simultaneously.
+- Uses MongoDB compound unique indexes on `Doctor` and `appointmentDate` to enforce booking uniqueness at the database level.
+- Handles duplicate booking attempts using MongoDB duplicate-key errors (`11000`) and returns HTTP `409 Conflict`.
+- Uses a partial unique index to allow cancelled appointment slots to become available for new bookings.
+- Prevents race conditions that could otherwise result in duplicate appointments.
+
+**Result:** Only one patient can successfully book a particular doctor's appointment slot, even when multiple booking requests arrive simultaneously.
